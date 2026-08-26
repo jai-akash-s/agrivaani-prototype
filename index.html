@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriVaani — Crop Doctor Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="19" stroke="#2F7D4F" stroke-width="2"/>
+        <path d="M20 30C20 30 11 26 11 17C11 12 15 9 20 9C25 9 29 12 29 17C29 26 20 30 20 30Z" fill="#2F7D4F"/>
+        <path d="M20 30V13" stroke="#EAF4EE" stroke-width="1.4"/>
+      </svg>
+      AgriVaani
+    </div>
+    <div class="nav-links">
+      <a href="#diagnose">Diagnose</a>
+      <a href="#how">How it works</a>
+      <a href="#reach">Reach</a>
+      <a href="#map">Outbreak map</a>
+      <a href="#alerts">Alerts</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow"><span class="dot"></span>Build with Bharat 2.0 — prototype build</div>
+    <h1>Snap the leaf.<br><em>Hear the cure — in your language.</em></h1>
+    <p class="lede">A vernacular, offline-first crop-doctor. Diagnosis runs on the phone in under two seconds, the remedy is spoken aloud in the farmer's own language, and it works even without a smartphone.</p>
+    <div class="hero-cta">
+      <a href="#diagnose" class="btn btn-primary"><i class="ti ti-camera" aria-hidden="true" style="font-size:17px;"></i>Try the diagnosis demo</a>
+      <a href="#how" class="btn btn-ghost">See how it works</a>
+    </div>
+    <div class="stat-strip">
+      <div><div class="stat-num">&lt;2s</div><div class="stat-label">On-device diagnosis, no data needed</div></div>
+      <div><div class="stat-num">6+</div><div class="stat-label">Indian languages spoken aloud</div></div>
+      <div><div class="stat-num">&lt;15MB</div><div class="stat-label">Model size, runs on 2GB-RAM phones</div></div>
+      <div><div class="stat-num">0</div><div class="stat-label">Smartphone required — IVR fallback</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="diagnose">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">Live demo</div>
+      <h2>Snap and diagnose</h2>
+      <p>Upload photos of the leaf, and optionally the stem or fruit — combining angles raises confidence. An in-browser colour/texture classifier stands in for the on-device CNN, then speaks the remedy aloud.</p>
+    </div>
+    <div class="demo-grid">
+      <div>
+        <div class="slot-row">
+          <div class="photo-slot" id="slot-leaf">
+            <span class="slot-label">Leaf · required</span>
+            <div class="slot-placeholder"><i class="ti ti-leaf" aria-hidden="true"></i>Leaf photo</div>
+            <img style="display:none;">
+            <div class="scan-line" id="scanline-leaf"></div>
+          </div>
+          <div class="photo-slot" id="slot-stem">
+            <span class="slot-label">Stem · optional</span>
+            <div class="slot-placeholder"><i class="ti ti-plant-2" aria-hidden="true"></i>Stem photo</div>
+            <img style="display:none;">
+            <div class="scan-line" id="scanline-stem"></div>
+          </div>
+          <div class="photo-slot" id="slot-fruit">
+            <span class="slot-label">Fruit · optional</span>
+            <div class="slot-placeholder"><i class="ti ti-apple" aria-hidden="true"></i>Fruit photo</div>
+            <img style="display:none;">
+            <div class="scan-line" id="scanline-fruit"></div>
+          </div>
+        </div>
+        <input type="file" id="input-leaf" accept="image/*">
+        <input type="file" id="input-stem" accept="image/*">
+        <input type="file" id="input-fruit" accept="image/*">
+        <p class="multi-note">Adding stem or fruit photos lets the model cross-check symptoms and raises confidence when they agree.</p>
+        <div class="console" id="console">&gt; waiting for a photo…</div>
+      </div>
+      <div class="result-card" id="resultCard">
+        <div class="result-empty">
+          <i class="ti ti-microscope" aria-hidden="true"></i>
+          Upload at least one photo (leaf, stem, or fruit) to see the on-device diagnosis, confidence score and spoken remedy.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">Architecture</div>
+      <h2>Flow of the solution</h2>
+      <p>Every step is designed to work with zero connectivity. The cloud only steps in to improve confidence and share community intelligence — never as a hard dependency.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><div class="n">01</div><h3>Capture</h3><p>Farmer photographs the affected leaf, stem or fruit in the app.</p></div>
+      <div class="flow-step"><div class="n">02</div><h3>On-device AI</h3><p>Quantised CNN runs locally — no internet needed.</p></div>
+      <div class="flow-step"><div class="n">03</div><h3>Confidence check</h3><p>High confidence returns instantly; low confidence queues for the cloud model.</p></div>
+      <div class="flow-step"><div class="n">04</div><h3>Voice advisory</h3><p>Diagnosis and remedy are spoken in the farmer's language.</p></div>
+      <div class="flow-step"><div class="n">05</div><h3>Feedback loop</h3><p>Farmer confirms the outcome; the model retrains via federated learning.</p></div>
+      <div class="flow-step"><div class="n">06</div><h3>Outbreak map</h3><p>Anonymised data alerts nearby farmers and Krishi Vigyan Kendras.</p></div>
+    </div>
+    <p class="flow-note">On-device (offline): capture, inference, voice advisory, weather check. Cloud-assisted (when online): low-confidence review, retraining, outbreak map, push alerts.</p>
+  </div>
+</section>
+
+<section id="reach">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">No smartphone, no problem</div>
+      <h2>Reach without data</h2>
+      <p>The same diagnosis engine answers a phone call. A farmer with a basic feature phone dials a toll-free IVR line, describes symptoms by voice or keypad, and gets the diagnosis read back — no app, no data plan.</p>
+    </div>
+    <div class="reach-grid">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ph-title">Incoming call · Toll-free advisory line</div>
+          <div class="call-line"><div class="num">1</div><div>"Welcome to AgriVaani. Press 1 for tomato, 2 for cotton, 3 for paddy."</div></div>
+          <div class="call-line"><div class="num">2</div><div>"Describe the leaf after the beep: spots, yellowing, or white powder?"</div></div>
+          <div class="call-line"><div class="num">3</div><div>"This matches early blight. Spray a copper-based fungicide within 2 days."</div></div>
+          <div class="call-line"><div class="num">4</div><div>"An SMS with the remedy has been sent in Tamil."</div></div>
+          <button class="icon-btn" id="playIvr" style="width:100%; justify-content:center; margin-top:6px;"><i class="ti ti-player-play" aria-hidden="true"></i>Play call script</button>
+        </div>
+      </div>
+      <ul class="reach-list">
+        <li><i class="ti ti-phone" aria-hidden="true"></i><div><h3>IVR by keypad or voice</h3><p>Farmers navigate crop and symptom menus by pressing keys or speaking after the tone — no literacy or app required.</p></div></li>
+        <li><i class="ti ti-message" aria-hidden="true"></i><div><h3>SMS confirmation</h3><p>The diagnosis and remedy are also sent as a text message in the farmer's chosen language, for reference in the field.</p></div></li>
+        <li><i class="ti ti-network" aria-hidden="true"></i><div><h3>Built on existing telecom rails</h3><p>Routed through low-cost gateways such as Gupshup or Twilio, avoiding custom telephony infrastructure.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="map">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-tag">Community early-warning</div>
+      <h2>Outbreak map</h2>
+      <p>Anonymised, geo-tagged detections roll up into a live map, alerting nearby farmers and Krishi Vigyan Kendras before an outbreak spreads — prevention, not just cure. Sample data shown below.</p>
+    </div>
+    <div id="mapview"></div>
+    <div class="legend">
+      <span><i style="background:#E8622C"></i>Leaf blight</span>
+      <span><i style="background:#6E2FA8"></i>Powdery mildew</span>
+      <span><i style="background:#C93A3A"></i>Bacterial spot</span>
+      <span><i style="background:#2F7D4F"></i>Healthy — no alert</span>
+    </div>
+  </div>
+</section>
+
+<section id="alerts">
+  <div class="wrap">
+    <div class="alerts-head-row">
+      <div class="section-head" style="margin-bottom:0;">
+        <div class="section-tag">Community early-warning</div>
+        <h2>Nearby alerts <span class="demo-tag">Demo data</span></h2>
+        <p>When several nearby farmers report the same disease within a few days, AgriVaani pushes a preventive alert to others in the block — before it reaches their fields.</p>
+      </div>
+    </div>
+    <div class="notif-banner">
+      <div>
+        <b>Get outbreak alerts for your block</b>
+        <p>Enable browser push notifications to see how a real-time alert would arrive. This is a local demo — no server or real location data is used.</p>
+        <div class="notif-status" id="notifStatus"></div>
+      </div>
+      <button class="icon-btn" id="enableAlertsBtn"><i class="ti ti-bell" aria-hidden="true"></i>Enable alerts</button>
+    </div>
+    <div style="margin-top:24px;" id="alertsList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><svg class="brand-mark" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="#6FBE8E" stroke-width="2"/><path d="M20 30C20 30 11 26 11 17C11 12 15 9 20 9C25 9 29 12 29 17C29 26 20 30 20 30Z" fill="#6FBE8E"/></svg>AgriVaani</div>
+        <p class="credit" style="margin-top:10px;">Team <b>Warriors</b> · Bannari Amman Institute of Technology<br>Build with Bharat 2.0 — National Level Hackathon</p>
+      </div>
+      <div>
+        <div style="font-size:12.5px; color:#77806F; text-transform:uppercase; letter-spacing:.05em;">Planned tech stack</div>
+        <div class="chip-row">
+          <span class="chip">TensorFlow Lite</span><span class="chip">MobileNetV3</span><span class="chip">Whisper ASR</span>
+          <span class="chip">Coqui TTS</span><span class="chip">IndicTrans2</span><span class="chip">FastAPI</span>
+          <span class="chip">PostgreSQL + PostGIS</span><span class="chip">Flutter</span><span class="chip">Gupshup / Twilio</span>
+          <span class="chip">Open-Meteo API</span><span class="chip">Web Push</span>
+        </div>
+      </div>
+    </div>
+    <p class="footer-note">This build is a hackathon prototype: the leaf-scan uses an in-browser colour/texture heuristic standing in for the trained on-device CNN described in the architecture, the outbreak map and nearby alerts plot sample data, and voice output uses the browser's built-in speech engine. The weather advisory calls the live Open-Meteo forecast API.</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
